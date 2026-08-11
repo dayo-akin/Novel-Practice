@@ -7,10 +7,11 @@ practice questions — instantly, entirely in your browser.
 
 ## Live demo
 
-> **URL:** _(add your Netlify/Vercel URL here after deploying — see Deploying below)_
+> **URL:** https://novelpractice.netlify.app
 >
-> Tip: append `?demo=1` to the URL to auto-load the sample content and generate
-> questions in one click — the fastest possible reviewer experience.
+> **One-click demo:** https://novelpractice.netlify.app/?demo=1 — auto-loads the
+> sample content and generates the questions immediately, the fastest possible
+> reviewer experience.
 
 ## What it does
 
