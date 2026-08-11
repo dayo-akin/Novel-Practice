@@ -190,7 +190,18 @@ function makeDefinition(match, otherCompletions, rng) {
 }
 
 // --- main entry point ---
-export function generateQuestions(text, count = 5) {
+// options.misconception: free text describing what the learner keeps getting
+// wrong. Its key terms are prioritized as blank targets and distractors so the
+// question set biases toward the confused concepts.
+export function generateQuestions(text, count = 5, options = {}) {
+  const misconceptionTerms = new Set(
+    words(options.misconception || "")
+      .filter(isContentWord)
+      .map((w) => w.toLowerCase())
+  );
+  const hits = (s) =>
+    words(s).filter((w) => misconceptionTerms.has(w.toLowerCase())).length;
+
   const sentences = splitSentences(text);
   if (sentences.length < 4) {
     return {
@@ -201,12 +212,27 @@ export function generateQuestions(text, count = 5) {
 
   const rng = mulberry32(hashString(text));
   const freq = buildFrequencyMap(sentences);
-  const termsBySentence = new Map(sentences.map((s) => [s, keyTerms(s, freq)]));
+  // Within each sentence, misconception-related terms rank first.
+  const termsBySentence = new Map(
+    sentences.map((s) => [
+      s,
+      keyTerms(s, freq).sort(
+        (a, b) =>
+          (misconceptionTerms.has(b.toLowerCase()) ? 1 : 0) -
+          (misconceptionTerms.has(a.toLowerCase()) ? 1 : 0)
+      ),
+    ])
+  );
 
-  // Rank sentences: prefer ones with several distinct informative terms.
+  // Rank sentences: sentences touching the diagnosed misconception first,
+  // then those with several distinct informative terms.
   const ranked = sentences
     .slice()
-    .sort((a, b) => (termsBySentence.get(b)?.length || 0) - (termsBySentence.get(a)?.length || 0));
+    .sort(
+      (a, b) =>
+        hits(b) * 3 + (termsBySentence.get(b)?.length || 0) -
+        (hits(a) * 3 + (termsBySentence.get(a)?.length || 0))
+    );
 
   // Pool of distractor terms drawn from the whole passage.
   const allTerms = [];
@@ -269,6 +295,13 @@ export function generateQuestions(text, count = 5) {
         );
         questions.push(makeAccurateStatement(sentence, others, termsBySentence, rng));
       }
+    }
+  }
+
+  // Flag questions that touch the diagnosed misconception.
+  if (misconceptionTerms.size > 0) {
+    for (const q of questions) {
+      q.targeted = hits(q.question + " " + (q.explanation || "")) > 0;
     }
   }
 

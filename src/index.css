@@ -201,6 +201,31 @@ label {
   margin-bottom: 8px;
 }
 
+label + textarea + label,
+textarea + label,
+input + label {
+  margin-top: 16px;
+}
+
+input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+input[type="text"]:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+textarea.short {
+  min-height: 72px;
+}
+
 label .hint {
   font-weight: 400;
   color: var(--muted);
@@ -302,12 +327,34 @@ button.ghost:hover {
   color: var(--muted);
 }
 
+.tags {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
 .qtype {
   font-size: 12px;
   color: var(--muted);
   border: 1px solid var(--rule);
   border-radius: 999px;
   padding: 2px 10px;
+}
+
+.qtarget {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.objective-line {
+  margin: -4px 0 14px;
+  font-size: 14px;
+  color: #374151;
 }
 
 .question {
